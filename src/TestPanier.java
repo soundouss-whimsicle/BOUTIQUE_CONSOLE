@@ -1,4 +1,4 @@
-public class testPanier {
+public class TestPanier {
 
  public static void main(String[] args) {
 

@@ -1,5 +1,6 @@
 import java.util.Objects;
-    public class Produit {
+    //1) on passe produit en abstract (tout les tests avec produits seront des erreur, car maitenant on ne peut pas instancier produit)
+    public abstract class  Produit implements Taxable {
         // Constante : seuil sous lequel le stock est considéré comme bas
         public static final int STOCK_MINIMAL = 5;
 
@@ -10,6 +11,16 @@ import java.util.Objects;
         private int stock;//c'est la qtte en stock
         private double prix;
 
+        //2) on ajoute classe abstraite
+        public abstract double calculerPrixFinal();
+
+        //=====================================================================
+        // Le prix hors taxe d'un produit est son prix final (remise ou majoration comprises)
+        @Override
+        public double getPrixHT() {
+            return calculerPrixFinal();
+        }
+        //=====================================================================
         //LES GETTERS ET LES SETTERS
         public int getId(){
             return id;
@@ -32,7 +43,9 @@ import java.util.Objects;
         }
 
         //id n'a pas besoin d'un setter car elle ne pourra pas etre modifié par contre les autres le peuvent
-        public void setNom(String nom){
+        //Les setter on les a ajouté final afin que la validation ne puisse être contournée par une classe fille et que son appel depuis le constructeur soit sûr, aka pour que les filles ne puisse pas les redefinir
+        //plus un constructeur ne doit appeler que des méthodes private ou final, jamais une méthode qu’une classe fille pourrait redéfinir.
+        public final void setNom(String nom){
             if(nom != null &&  !nom.isBlank()){
                 this.nom = nom;
             }else {
@@ -41,7 +54,7 @@ import java.util.Objects;
             }
         }
 
-        public void setCategorie(String categorie){
+        public final void setCategorie(String categorie){
             if(categorie != null &&  !categorie.isBlank()){
                 this.categorie = categorie;
             }else {
@@ -50,7 +63,7 @@ import java.util.Objects;
             }
         }
 
-        public void setStock(int stock){
+        public final void setStock(int stock){
             if(stock >= 0){
                 this.stock = stock;
             }else {
@@ -59,7 +72,7 @@ import java.util.Objects;
             }
         }
 
-        public void setPrix(double prix){
+        public final void setPrix(double prix){
             if(prix > 0) {
                 this.prix = prix;
             }else {
@@ -69,7 +82,9 @@ import java.util.Objects;
         }
 
         //LES CONSTRUCTEURS
-        public Produit(String nom, String categorie, int stock, double prix) {
+        //on rend les constructeurs protected
+        //public
+        protected Produit(String nom, String categorie, int stock, double prix) {
             setNom(nom);
             setCategorie(categorie);
             setStock(stock);
@@ -77,13 +92,15 @@ import java.util.Objects;
             nbProduit++; // incrémenté après la validation, pour qu'un produit invalide ne consomme pas d'id
             this.id = nbProduit; // this.id désigne l'attribut de l'objet
         }
-        public Produit(String nom, String categorie, double prix){
+        //public
+        protected Produit(String nom, String categorie, double prix){
             this(nom, categorie,0 , prix);
         }
 
         // Constructeur de copie : crée un nouveau produit avec les mêmes valeurs
         // que l'original, mais avec un NOUVEL id (le compteur avance)
-        public Produit(Produit autre) {
+        //public
+        protected Produit(Produit autre) {
             this(autre.getNom(), autre.getCategorie(), autre.getStock(), autre.getPrix());
         }
 
@@ -125,6 +142,20 @@ import java.util.Objects;
         public int hashCode() {
             return Objects.hash(id);
         }
+        //================================================================================
+        // Retire une quantite du stock. L'etat n'est modifie qu'apres les verifications.
+        public void retirerStock(int quantite) throws StockInsuffisantException {
+            if (quantite <= 0) {
+                throw new IllegalArgumentException(
+                        "Quantite invalide : " + quantite + " (doit etre > 0)");
+            }
+            if (quantite > stock) {
+                throw new StockInsuffisantException(nom, quantite, stock);
+            }
+            stock -= quantite;
+        }
+        //================================================================================
+
     }
 
 

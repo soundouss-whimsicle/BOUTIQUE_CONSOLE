@@ -1,4 +1,4 @@
-public class testLignePanier {
+public class TestLignePanier {
     public static void main(String[] args){
         Produit veste=new Produit("veste","clothes", 10,199);
         lignePanier Ligne1=new lignePanier(veste,10);
