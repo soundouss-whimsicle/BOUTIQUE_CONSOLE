@@ -55,7 +55,8 @@ public class Client {
         this.prenom = prenom.trim();
     }
 
-    public final void setEmail(String email) {
+    // private : l'e-mail ne change plus après la création
+    private void setEmail(String email) {
         if (email == null) {
             throw new IllegalArgumentException("Email invalide.");
         }

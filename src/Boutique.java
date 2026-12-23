@@ -35,11 +35,6 @@ public class Boutique {
         if (client == null) {
             throw new IllegalArgumentException("Client manquant");
         }
-        for (Client inscrit : clients) {
-            if (inscrit.equals(client)) {
-                return false;
-            }
-        }
         return clients.add(client);
     }
 
