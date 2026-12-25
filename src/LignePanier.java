@@ -1,23 +1,27 @@
-//Une ligne du panier : un produit et la quantité demandée.
-
 public class LignePanier {
 
-    private final Produit produit;
+    private Produit produit;
     private int quantite;
 
+    // Constructeur
     public LignePanier(Produit produit, int quantite) {
+
         if (produit == null) {
             throw new IllegalArgumentException("Le produit ne peut pas être null.");
         }
+
         this.produit = produit;
         setQuantite(quantite);
     }
 
-    //exception non vérifiée (QuantiteInvalideException) pour une quantité < 1.
+    // Modifie la quantité
     public void setQuantite(int quantite) {
         if (quantite < 1) {
-            throw new QuantiteInvalideException("La quantité doit être supérieure ou égale à 1.");
+            throw new QuantiteInvalideException(
+                    "La quantité doit être supérieure ou égale à 1."
+            );
         }
+
         this.quantite = quantite;
     }
 
@@ -29,16 +33,17 @@ public class LignePanier {
         return quantite;
     }
 
-    //Le sous-total utilise le prix FINAL (remise ou majoration comprises) et non le prix de base.
-    //appel polymorphe, la bonne version de calculerPrixFinal() est choisie à l'exécution.
+    // Calcule le prix total de cette ligne
     public double getSousTotal() {
-        return produit.calculerPrixFinal() * quantite;
+        return produit.getPrix() * quantite;
     }
 
     @Override
     public String toString() {
-        return "LignePanier {produit=" + produit.getNom()
-                + ", quantite=" + quantite
-                + ", sousTotal=" + getSousTotal() + "}";
+        return "LignePanier {" +
+                "produit=" + produit.getNom() +
+                ", quantite=" + quantite +
+                ", sousTotal=" + getSousTotal() +
+                '}';
     }
 }

@@ -2,7 +2,6 @@ import java.util.ArrayList;
 
 public class Panier {
 
-    //ArrayList des lignes du panier.
     private ArrayList<LignePanier> lignes;
 
     // Constructeur : crée un panier vide
@@ -10,9 +9,8 @@ public class Panier {
         lignes = new ArrayList<>();
     }
 
-    // Ajouter un produit au panier.
-    //StockInsuffisantException est vérifiée, donc déclarée par throws.
-    public void ajouter(LignePanier nouvelleLigne) throws StockInsuffisantException {
+    // Ajouter un produit au panier
+    public void ajouter(LignePanier nouvelleLigne) {
 
         if (nouvelleLigne == null) {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
@@ -37,8 +35,9 @@ public class Panier {
                 if (nouvelleQuantite <= existante.getProduit().getStock()) {
                     existante.setQuantite(nouvelleQuantite);
                 } else {
-                    throw new StockInsuffisantException(existante.getProduit().getNom(),
-                            nouvelleQuantite, existante.getProduit().getStock());
+                    throw new StockInsuffisantException(
+                            "Stock insuffisant pour ce produit."
+                    );
                 }
 
                 return;
@@ -52,8 +51,9 @@ public class Panier {
             lignes.add(nouvelleLigne);
 
         } else {
-            throw new StockInsuffisantException(nouvelleLigne.getProduit().getNom(),
-                    nouvelleLigne.getQuantite(), nouvelleLigne.getProduit().getStock());
+            throw new StockInsuffisantException(
+                    "Stock insuffisant pour ce produit."
+            );
         }
     }
 
@@ -68,7 +68,7 @@ public class Panier {
     }
 
     // Augmenter la quantité d'un produit
-    public void ajouterQuantite(LignePanier ligne, int quantite) throws StockInsuffisantException {
+    public void ajouterQuantite(LignePanier ligne, int quantite) {
 
         if (ligne == null) {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
@@ -85,8 +85,9 @@ public class Panier {
         if (nouvelleQuantite <= ligne.getProduit().getStock()) {
             ligne.setQuantite(nouvelleQuantite);
         } else {
-            throw new StockInsuffisantException(ligne.getProduit().getNom(),
-                    nouvelleQuantite, ligne.getProduit().getStock());
+            throw new StockInsuffisantException(
+                    "Stock insuffisant pour ce produit."
+            );
         }
     }
 
