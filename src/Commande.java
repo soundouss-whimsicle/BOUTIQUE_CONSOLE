@@ -1,8 +1,8 @@
 public class Commande {
 
-    private int id;
-    private Client client;
-    private Panier panier;
+    private final int id;
+    private final Client client;
+    private final Panier panier;
 
     // Compteur des commandes
     private static int compteurCommandes = 0;
@@ -27,7 +27,13 @@ public class Commande {
 
     // Constructeur de copie
     public Commande(Commande autre) {
-        this(autre.client, autre.panier);
+        if (autre == null) {
+            throw new IllegalArgumentException("La commande à copier ne peut pas être null.");
+        }
+        this.client = autre.client;
+        this.panier = new Panier(autre.panier);
+        compteurCommandes++;
+        this.id = compteurCommandes;
     }
 
     public int getId() {

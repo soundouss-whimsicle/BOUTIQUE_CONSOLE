@@ -25,7 +25,14 @@ public class Client {
 
     // Constructeur qui permet de créer une copie d'un client
     public Client(Client autre) {
-        this(autre.nom, autre.prenom, autre.email);
+        if (autre == null) {
+            throw new IllegalArgumentException("Le client à copier ne peut pas être null.");
+        }
+        setNom(autre.nom);
+        setPrenom(autre.prenom);
+        setEmail(autre.email);
+        compteurClients++;
+        this.id = compteurClients;
     }
 
     // Getters

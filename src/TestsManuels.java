@@ -409,6 +409,82 @@ public class TestsManuels {
         verifier("retirer la dernière ligne vide le panier", panier.estVide());
     }
 
+    private static void testCopiesEtEncapsulation() throws Exception {
+        Produit produit = new Vetement("V1", "Veste", "Mode", 10, 100, "M", false);
+        LignePanier ligneFournie = new LignePanier(produit, 2);
+        Panier panier = new Panier();
+        panier.ajouter(ligneFournie);
+
+        ligneFournie.setQuantite(8);
+        verifier("modifier la ligne fournie ne change pas le panier",
+                panier.getLigne(0).getQuantite() == 2);
+
+        LignePanier ligneLue = panier.getLigne(0);
+        ligneLue.setQuantite(7);
+        verifier("getLigne retourne une copie indépendante",
+                panier.getLigne(0).getQuantite() == 2);
+
+        Panier copie = new Panier(panier);
+        panier.retirerQuantite(panier.getLigne(0), 1);
+        verifier("modifier le panier source ne change pas sa copie",
+                panier.getLigne(0).getQuantite() == 1
+                        && copie.getLigne(0).getQuantite() == 2);
+
+        Client client = new Client("Amine", "Karim", "amine@gmail.com");
+        Commande commande = new Commande(client, copie);
+        Panier panierLu = commande.getPanier();
+        panierLu.retirerQuantite(panierLu.getLigne(0), 1);
+        verifier("getPanier retourne une copie indépendante de la commande",
+                commande.getPanier().getLigne(0).getQuantite() == 2);
+
+        boolean ligneEtrangere = false;
+        try {
+            panier.ajouterQuantite(
+                    new LignePanier(new Vetement("V2", "Jean", "Mode", 5, 80, "L", false), 1),
+                    1);
+        } catch (IllegalArgumentException e) {
+            ligneEtrangere = true;
+        }
+        verifier("une ligne étrangère ne peut pas modifier le panier", ligneEtrangere);
+
+        Produit stockMaximum = new Vetement(
+                "V3", "Manteau", "Mode", Integer.MAX_VALUE, 100, "L", false);
+        Panier panierMaximum = new Panier();
+        panierMaximum.ajouter(new LignePanier(stockMaximum, Integer.MAX_VALUE));
+        boolean depassement = false;
+        try {
+            panierMaximum.ajouter(new LignePanier(stockMaximum, 1));
+        } catch (StockInsuffisantException e) {
+            depassement = e.getDemandee() == 1 && e.getDisponible() == 0;
+        }
+        verifier("addition de quantités sans débordement entier", depassement
+                && panierMaximum.getLigne(0).getQuantite() == Integer.MAX_VALUE);
+
+        boolean copiePanierNull = false;
+        try {
+            new Panier(null);
+        } catch (IllegalArgumentException e) {
+            copiePanierNull = true;
+        }
+        verifier("constructeur de copie refuse un panier null", copiePanierNull);
+
+        boolean copieCommandeNull = false;
+        try {
+            new Commande((Commande) null);
+        } catch (IllegalArgumentException e) {
+            copieCommandeNull = true;
+        }
+        verifier("constructeur de copie refuse une commande null", copieCommandeNull);
+
+        boolean copieProduitNull = false;
+        try {
+            new Vetement((Vetement) null);
+        } catch (IllegalArgumentException e) {
+            copieProduitNull = true;
+        }
+        verifier("constructeur de copie refuse un produit null", copieProduitNull);
+    }
+
     private static void testClient() {
         Client c1 = new Client("Amine", "Karim", "amine@gmail.com");
         Client c2 = new Client("Autre", "Nom", "amine@gmail.com");
@@ -422,6 +498,11 @@ public class TestsManuels {
         clients.add(c3);
         verifier("HashSet<Client> : deux clients de même e-mail ne comptent que pour un", clients.size() == 2);
 
+        Boutique boutique = new Boutique("Clients");
+        verifier("Boutique accepte le premier client", boutique.ajouterClient(c1));
+        verifier("Boutique refuse le doublon d'e-mail", !boutique.ajouterClient(c2));
+        verifier("Boutique accepte un autre e-mail", boutique.ajouterClient(c3));
+
         boolean emailInvalide = false;
         try {
             new Client("Test", "Test", "pas-un-email");
@@ -429,6 +510,14 @@ public class TestsManuels {
             emailInvalide = true;
         }
         verifier("e-mail sans @ refusé", emailInvalide);
+
+        boolean copieClientNull = false;
+        try {
+            new Client((Client) null);
+        } catch (IllegalArgumentException e) {
+            copieClientNull = true;
+        }
+        verifier("constructeur de copie refuse un client null", copieClientNull);
     }
 
     private static void testCommande() throws Exception {
@@ -462,15 +551,23 @@ public class TestsManuels {
     private static void testValiderPanier() throws Exception {
         Client client = new Client("Sara", "Ali", "sara@gmail.com");
 
+        int commandesAvantNull = Commande.getCompteurCommandes();
         Main.validerPanier(client, null);
-        verifier("validerPanier traite un panier null", true);
+        verifier("validerPanier refuse null sans créer de commande",
+                Commande.getCompteurCommandes() == commandesAvantNull);
+
+        Main.validerPanier(client, new Panier());
+        verifier("validerPanier refuse un panier vide",
+                Commande.getCompteurCommandes() == commandesAvantNull);
 
         Produit disponible = new Vetement("V1", "Veste", "Mode", 5, 100, "M", false);
         Panier valide = new Panier();
         valide.ajouter(new LignePanier(disponible, 2));
+        int commandesAvantValidation = Commande.getCompteurCommandes();
         Main.validerPanier(client, valide);
         verifier("validation réussie : stock déduit et panier vidé",
-                disponible.getStock() == 3 && valide.estVide());
+                disponible.getStock() == 3 && valide.estVide()
+                        && Commande.getCompteurCommandes() == commandesAvantValidation + 1);
 
         Produit stockLimite = new Vetement("V2", "Jean", "Mode", 2, 80, "L", false);
         Panier invalide = new Panier();
@@ -486,39 +583,40 @@ public class TestsManuels {
     }
 
     // ------------------------------------------------------------------
-    public static void main(String[] args) {
-        try {
-            titre("Hiérarchie de produits (jours 5 et 6)");
-            testPrixFinal();
-            testPolymorphisme();
-            testValidationProduit();
+    public static void main(String[] args) throws Exception {
+        titre("Hiérarchie de produits (jours 5 et 6)");
+        testPrixFinal();
+        testPolymorphisme();
+        testValidationProduit();
 
-            titre("Interfaces Taxable et Imprimable (jour 7)");
-            testTaxable();
-            testImprimable();
+        titre("Interfaces Taxable et Imprimable (jour 7)");
+        testTaxable();
+        testImprimable();
 
-            titre("Membres static, copie, égalité, tri naturel, stock (jours 1 à 3, 8, 9)");
-            testIdentifiant();
-            testCopie();
-            testEgalite();
-            testOrdreNaturel();
-            testStock();
+        titre("Membres static, copie, égalité, tri naturel, stock (jours 1 à 3, 8, 9)");
+        testIdentifiant();
+        testCopie();
+        testEgalite();
+        testOrdreNaturel();
+        testStock();
 
-            titre("Boutique : HashMap, exceptions, Comparator, Iterator (jours 8 à 10)");
-            testCatalogue();
-            testTris();
-            testSuppressionPerimes();
+        titre("Boutique : HashMap, exceptions, Comparator, Iterator (jours 8 à 10)");
+        testCatalogue();
+        testTris();
+        testSuppressionPerimes();
 
-            titre("Panier, client et commande");
-            testLignePanier();
-            testPanier();
-            testClient();
-            testCommande();
-            testValiderPanier();
-        } catch (Exception e) {
-            System.out.println("ERREUR INATTENDUE : " + e);
-        }
+        titre("Panier, client et commande");
+        testLignePanier();
+        testPanier();
+        testCopiesEtEncapsulation();
+        testClient();
+        testCommande();
+        testValiderPanier();
+
         System.out.println();
         System.out.println(reussis + " / " + total + " tests réussis");
+        if (reussis != total) {
+            throw new AssertionError("Certains tests manuels ont échoué.");
+        }
     }
 }

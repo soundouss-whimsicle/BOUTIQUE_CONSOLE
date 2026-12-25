@@ -14,8 +14,6 @@ public class Vetement extends Produit {
     public Vetement(String reference, String nom, String categorie, int stock, double prix,
                     String taille, boolean enSolde) {
         super(reference, nom, categorie, stock, prix);
-        // La validation se fait ici (pas de setter) : si la taille est invalide,
-        // l'exception interrompt la construction et l'objet n'est jamais créé.
         if (taille == null || taille.isEmpty()) {
             throw new IllegalArgumentException("Taille invalide : valeur vide ou nulle");
         }

@@ -54,7 +54,7 @@ public abstract class Produit implements Taxable, Comparable<Produit> {
         setCategorie(categorie);
         setStock(stock);
         setPrix(prix);
-        // L'id est attribué après toutes les validations : un produit refusé ne consomme pas d'id.
+        // L'id est attribué après les validations communes de Produit.
         nbProduit++;
         this.id = nbProduit;
     }
@@ -67,8 +67,16 @@ public abstract class Produit implements Taxable, Comparable<Produit> {
     // CONSIGNE (ch. 2) : constructeur de copie. La copie reçoit un nouvel id mais garde
     // la même référence : elle est donc égale à l'original pour equals().
     protected Produit(Produit autre) {
-        this(autre.getReference(), autre.getNom(), autre.getCategorie(),
-                autre.getStock(), autre.getPrix());
+        if (autre == null) {
+            throw new IllegalArgumentException("Le produit à copier ne peut pas être null.");
+        }
+        this.reference = autre.reference;
+        setNom(autre.nom);
+        setCategorie(autre.categorie);
+        setStock(autre.stock);
+        setPrix(autre.prix);
+        nbProduit++;
+        this.id = nbProduit;
     }
 
     // ------------------------------------------------------------------

@@ -13,10 +13,10 @@ public class ProduitElectronique extends Produit {
     public ProduitElectronique(String reference, String nom, String categorie, int stock,
                                double prix, int garantieMois) {
         super(reference, nom, categorie, stock, prix);
-        // Pas de setter : la validation se fait ici. Une garantie négative lance une
-        // exception et l'objet n'est jamais créé (invariant : garantieMois >= 0).
+        // Pas de setter : une garantie négative empêche la création du produit.
         if (garantieMois < 0) {
-            throw new IllegalArgumentException("Garantie invalide : " + garantieMois + " (doit être >= 0)");
+            throw new IllegalArgumentException(
+                    "Garantie invalide : " + garantieMois + " (doit être >= 0)");
         }
         this.garantieMois = garantieMois;
     }

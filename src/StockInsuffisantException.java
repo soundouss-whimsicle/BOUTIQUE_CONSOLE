@@ -5,8 +5,6 @@
 // L'appelant peut réagir (proposer une quantité moindre), le compilateur l'oblige donc à la traiter.
 public class StockInsuffisantException extends Exception {
 
-    private static final long serialVersionUID = 1L;
-
     // Une exception peut porter des données : ici, la quantité demandée et le stock disponible.
     private final int demandee;
     private final int disponible;

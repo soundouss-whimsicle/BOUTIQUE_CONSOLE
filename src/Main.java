@@ -46,7 +46,6 @@ public class Main {
             System.out.println(e.getMessage());
         }
 
-        validerPanier(c1, panier);
     }
 
     public static void validerPanier(Client client, Panier panier) {
@@ -63,13 +62,7 @@ public class Main {
                 }
             }
 
-            Panier panierCommande = new Panier();
-            for (int i = 0; i < panier.getNbLignes(); i++) {
-                LignePanier ligne = panier.getLigne(i);
-                panierCommande.ajouter(
-                        new LignePanier(ligne.getProduit(), ligne.getQuantite()));
-            }
-            Commande commande = new Commande(client, panierCommande);
+            Commande commande = new Commande(client, panier);
 
             for (int i = 0; i < panier.getNbLignes(); i++) {
                 LignePanier ligne = panier.getLigne(i);

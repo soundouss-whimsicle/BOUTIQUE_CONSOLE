@@ -3,7 +3,7 @@ import java.util.ArrayList;
 public class Panier {
 
     // CONSIGNE (ch. 8) : ArrayList des lignes du panier.
-    private ArrayList<LignePanier> lignes;
+    private final ArrayList<LignePanier> lignes;
 
     // Constructeur : crée un panier vide
     public Panier() {
@@ -11,9 +11,12 @@ public class Panier {
     }
 
     public Panier(Panier autre) {
+        if (autre == null) {
+            throw new IllegalArgumentException("Le panier à copier ne peut pas être null.");
+        }
         lignes = new ArrayList<>();
-        for (int i = 0; i < autre.getNbLignes(); i++) {
-            LignePanier ligne = autre.getLigne(i);
+        for (int i = 0; i < autre.lignes.size(); i++) {
+            LignePanier ligne = autre.lignes.get(i);
             lignes.add(new LignePanier(ligne.getProduit(), ligne.getQuantite()));
         }
     }
@@ -32,32 +35,27 @@ public class Panier {
             );
         }
 
-        // Vérifier si le produit existe déjà dans le panier
-        for (int i = 0; i < lignes.size(); i++) {
-
-            LignePanier existante = lignes.get(i);
-
-            if (existante.getProduit().equals(nouvelleLigne.getProduit())) {
-
-                int nouvelleQuantite = existante.getQuantite()
-                        + nouvelleLigne.getQuantite();
-
-                if (nouvelleQuantite <= existante.getProduit().getStock()) {
-                    existante.setQuantite(nouvelleQuantite);
-                } else {
-                    throw new StockInsuffisantException(existante.getProduit().getNom(),
-                            nouvelleQuantite, existante.getProduit().getStock());
-                }
-
-                return;
+        LignePanier existante = chercherLigne(nouvelleLigne.getProduit());
+        if (existante != null) {
+            int stock = existante.getProduit().getStock();
+            int disponible = stock - existante.getQuantite();
+            if (disponible < 0) {
+                disponible = 0;
             }
+            if (nouvelleLigne.getQuantite() > disponible) {
+                throw new StockInsuffisantException(existante.getProduit().getNom(),
+                        nouvelleLigne.getQuantite(), disponible);
+            }
+            existante.setQuantite(existante.getQuantite() + nouvelleLigne.getQuantite());
+            return;
         }
 
         // Ajouter le produit s'il n'existe pas encore
         if (nouvelleLigne.getQuantite()
                 <= nouvelleLigne.getProduit().getStock()) {
 
-            lignes.add(nouvelleLigne);
+            lignes.add(new LignePanier(
+                    nouvelleLigne.getProduit(), nouvelleLigne.getQuantite()));
 
         } else {
             throw new StockInsuffisantException(nouvelleLigne.getProduit().getNom(),
@@ -72,7 +70,10 @@ public class Panier {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
         }
 
-        lignes.remove(ligne);
+        LignePanier existante = chercherLigne(ligne.getProduit());
+        if (existante != null) {
+            lignes.remove(existante);
+        }
     }
 
     // Augmenter la quantité d'un produit
@@ -88,14 +89,21 @@ public class Panier {
             );
         }
 
-        int nouvelleQuantite = ligne.getQuantite() + quantite;
-
-        if (nouvelleQuantite <= ligne.getProduit().getStock()) {
-            ligne.setQuantite(nouvelleQuantite);
-        } else {
-            throw new StockInsuffisantException(ligne.getProduit().getNom(),
-                    nouvelleQuantite, ligne.getProduit().getStock());
+        LignePanier existante = chercherLigne(ligne.getProduit());
+        if (existante == null) {
+            throw new IllegalArgumentException("La ligne n'appartient pas au panier.");
         }
+
+        int stock = existante.getProduit().getStock();
+        int disponible = stock - existante.getQuantite();
+        if (disponible < 0) {
+            disponible = 0;
+        }
+        if (quantite > disponible) {
+            throw new StockInsuffisantException(existante.getProduit().getNom(),
+                    quantite, disponible);
+        }
+        existante.setQuantite(existante.getQuantite() + quantite);
     }
 
     // Diminuer la quantité d'un produit
@@ -111,12 +119,17 @@ public class Panier {
             );
         }
 
-        int nouvelleQuantite = ligne.getQuantite() - quantite;
+        LignePanier existante = chercherLigne(ligne.getProduit());
+        if (existante == null) {
+            throw new IllegalArgumentException("La ligne n'appartient pas au panier.");
+        }
+
+        int nouvelleQuantite = existante.getQuantite() - quantite;
 
         if (nouvelleQuantite > 0) {
-            ligne.setQuantite(nouvelleQuantite);
+            existante.setQuantite(nouvelleQuantite);
         } else if (nouvelleQuantite == 0) {
-            lignes.remove(ligne);
+            lignes.remove(existante);
         } else {
             throw new QuantiteInvalideException(
                     "La quantité à retirer est trop élevée."
@@ -148,7 +161,18 @@ public class Panier {
 
     // Récupérer une ligne selon sa position
     public LignePanier getLigne(int i) {
-        return lignes.get(i);
+        LignePanier ligne = lignes.get(i);
+        return new LignePanier(ligne.getProduit(), ligne.getQuantite());
+    }
+
+    private LignePanier chercherLigne(Produit produit) {
+        for (int i = 0; i < lignes.size(); i++) {
+            LignePanier ligne = lignes.get(i);
+            if (ligne.getProduit().equals(produit)) {
+                return ligne;
+            }
+        }
+        return null;
     }
 
     // Afficher le contenu du panier

@@ -15,7 +15,7 @@ public class LignePanier {
     }
 
     // CONSIGNE (ch. 7) : exception non vérifiée (QuantiteInvalideException) pour une quantité < 1.
-    public void setQuantite(int quantite) {
+    public final void setQuantite(int quantite) {
         if (quantite < 1) {
             throw new QuantiteInvalideException("La quantité doit être supérieure ou égale à 1.");
         }
