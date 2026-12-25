@@ -1,4 +1,5 @@
-// Représente un produit avec sa quantité.
+//Une ligne du panier : un produit et la quantité demandée.
+
 public class LignePanier {
 
     private final Produit produit;
@@ -12,18 +13,10 @@ public class LignePanier {
         setQuantite(quantite);
     }
 
-    // une seule unité par défaut
-    public LignePanier(Produit produit) {
-        this(produit, 1);
-    }
-
-    public LignePanier(LignePanier autre) {
-        this(autre.produit, autre.quantite);
-    }
-
-    public final void setQuantite(int quantite) {
+    //exception non vérifiée (QuantiteInvalideException) pour une quantité < 1.
+    public void setQuantite(int quantite) {
         if (quantite < 1) {
-            throw new QuantiteInvalideException("La quantité doit être au moins 1.");
+            throw new QuantiteInvalideException("La quantité doit être supérieure ou égale à 1.");
         }
         this.quantite = quantite;
     }
@@ -36,14 +29,16 @@ public class LignePanier {
         return quantite;
     }
 
-    // chaque type de produit calcule son propre prix
+    //Le sous-total utilise le prix FINAL (remise ou majoration comprises) et non le prix de base.
+    //appel polymorphe, la bonne version de calculerPrixFinal() est choisie à l'exécution.
     public double getSousTotal() {
         return produit.calculerPrixFinal() * quantite;
     }
 
     @Override
     public String toString() {
-        return quantite + " x " + produit.getNom() + " = "
-                + String.format("%.2f", getSousTotal()) + " DH";
+        return "LignePanier {produit=" + produit.getNom()
+                + ", quantite=" + quantite
+                + ", sousTotal=" + getSousTotal() + "}";
     }
 }

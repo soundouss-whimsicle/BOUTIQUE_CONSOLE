@@ -1,29 +1,34 @@
+
 import java.util.Objects;
 
-// Représente un client de la boutique.
 public class Client {
-
-    private static int compteurClients = 0;
 
     private final int id;
     private String nom;
     private String prenom;
     private String email;
 
+    // Compteur pour donner un id différent à chaque client
+    private static int compteurClients = 0;
+
+    // Constructeur
     public Client(String nom, String prenom, String email) {
+
+        // On vérifie les informations avant de créer le client
         setNom(nom);
         setPrenom(prenom);
         setEmail(email);
-        // on compte après les vérifications
+
         compteurClients++;
-        id = compteurClients;
+        this.id = compteurClients;
     }
 
-    // la copie reçoit un nouvel id
+    // Constructeur qui permet de créer une copie d'un client
     public Client(Client autre) {
         this(autre.nom, autre.prenom, autre.email);
     }
 
+    // Getters
     public int getId() {
         return id;
     }
@@ -40,59 +45,61 @@ public class Client {
         return email;
     }
 
-    // les setters sont final car le constructeur les appelle
+    // Setters : final, car ils sont appelés par le constructeur (ch. 4, section 4.4.3).
     public final void setNom(String nom) {
-        if (nom == null || nom.trim().isEmpty()) {
+        if (nom != null && !nom.trim().isEmpty()) {
+            this.nom = nom.trim();
+        } else {
             throw new IllegalArgumentException("Le nom ne peut pas être vide.");
         }
-        this.nom = nom.trim();
     }
 
     public final void setPrenom(String prenom) {
-        if (prenom == null || prenom.trim().isEmpty()) {
+        if (prenom != null && !prenom.trim().isEmpty()) {
+            this.prenom = prenom.trim();
+        } else {
             throw new IllegalArgumentException("Le prénom ne peut pas être vide.");
         }
-        this.prenom = prenom.trim();
     }
 
-    // private : l'e-mail ne change plus après la création
-    private void setEmail(String email) {
-        if (email == null) {
+    public final void setEmail(String email) {
+        if (email != null && !email.trim().isEmpty() && email.contains("@")) {
+            this.email = email.trim();
+        } else {
             throw new IllegalArgumentException("Email invalide.");
         }
-        String emailNormalise = email.trim();
-        int arobase = emailNormalise.indexOf("@");
-        if (arobase <= 0 || arobase == emailNormalise.length() - 1) {
-            throw new IllegalArgumentException("Email invalide.");
-        }
-        this.email = emailNormalise;
     }
 
+    // Retourne le nombre de clients créés
     public static int getCompteurClients() {
         return compteurClients;
     }
 
-    // même e-mail = même client
+    // Affiche les informations du client
+    @Override
+    public String toString() {
+        return "Client {" +
+                "id=" + id +
+                ", nom='" + nom + '\'' +
+                ", prenom='" + prenom + '\'' +
+                ", email='" + email + '\'' +
+                '}';
+    }
+
+    // On considère deux clients comme identiques s'ils ont le même email
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+
         Client autre = (Client) obj;
         return Objects.equals(email, autre.email);
     }
 
-    // doit utiliser le même champ que equals
+    // Utilise l'email comme référence pour le HashSet
     @Override
     public int hashCode() {
         return Objects.hash(email);
     }
-
-    @Override
-    public String toString() {
-        return "Client n°" + id + " : " + prenom + " " + nom + " (" + email + ")";
-    }
 }
+

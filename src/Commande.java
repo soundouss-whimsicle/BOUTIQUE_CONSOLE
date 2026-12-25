@@ -1,26 +1,31 @@
-// Garde la trace d'un achat validé.
 public class Commande {
 
+    private int id;
+    private Client client;
+    private Panier panier;
+
+    // Compteur des commandes
     private static int compteurCommandes = 0;
 
-    private final int id;
-    private final Client client;
-    private final Panier panier;
-
+    // Constructeur
     public Commande(Client client, Panier panier) {
+
         if (client == null) {
             throw new IllegalArgumentException("Le client ne peut pas être null.");
         }
+
         if (panier == null || panier.estVide()) {
             throw new IllegalArgumentException("Le panier ne peut pas être vide.");
         }
+
         this.client = client;
-        // copie : la commande ne change pas si on vide le panier
-        this.panier = new Panier(panier);
+        this.panier = panier;
+
         compteurCommandes++;
-        id = compteurCommandes;
+        this.id = compteurCommandes;
     }
 
+    // Constructeur de copie
     public Commande(Commande autre) {
         this(autre.client, autre.panier);
     }
@@ -34,15 +39,21 @@ public class Commande {
     }
 
     public Panier getPanier() {
-        return new Panier(panier);
+        return panier;
     }
 
+    // Retourne le nombre de commandes créées
     public static int getCompteurCommandes() {
         return compteurCommandes;
     }
 
+    // Afficher les informations de la commande
     @Override
     public String toString() {
-        return "Commande n°" + id + " de " + client.getNom() + "\n" + panier;
+        return "Commande {" +
+                "id=" + id +
+                ", client=" + client.getNom() +
+                ", total=" + panier.calculerTotal() +
+                '}';
     }
 }

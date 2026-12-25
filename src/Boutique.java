@@ -51,7 +51,7 @@ public class Boutique {
     // Copie triee par l'ordre par prix et puis par nom
     public ArrayList<Produit> ParPrixEtNom() {
         ArrayList<Produit> liste = new ArrayList<>(catalogue.values());
-        liste.sort(new TriParNomPrix());
+        liste.sort(new ParPrixPuisNom());
         return liste;
     }
     public int supprimerPerimes() {

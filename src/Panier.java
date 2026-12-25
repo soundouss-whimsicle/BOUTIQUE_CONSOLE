@@ -1,138 +1,154 @@
 import java.util.ArrayList;
 
-// Contient les lignes choisies avant l'achat.
 public class Panier {
 
-    private final ArrayList<LignePanier> lignes = new ArrayList<>();
+    //ArrayList des lignes du panier.
+    private ArrayList<LignePanier> lignes;
 
+    // Constructeur : crée un panier vide
     public Panier() {
+        lignes = new ArrayList<>();
     }
 
-    // copie ligne par ligne pour avoir deux paniers indépendants
-    public Panier(Panier autre) {
-        for (LignePanier ligne : autre.lignes) {
-            lignes.add(new LignePanier(ligne));
-        }
-    }
+    // Ajouter un produit au panier.
+    //StockInsuffisantException est vérifiée, donc déclarée par throws.
+    public void ajouter(LignePanier nouvelleLigne) throws StockInsuffisantException {
 
-    public void ajouter(LignePanier nouvelle) throws StockInsuffisantException {
-        if (nouvelle == null) {
+        if (nouvelleLigne == null) {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
         }
-        // produit déjà présent : on augmente sa quantité
-        for (LignePanier ligne : lignes) {
-            if (ligne.getProduit().equals(nouvelle.getProduit())) {
-                ajouterQuantite(ligne, nouvelle.getQuantite());
-                return;
-            }
-        }
-        verifierStock(nouvelle.getProduit(), nouvelle.getQuantite());
-        lignes.add(new LignePanier(nouvelle));
-    }
 
-    // retire la ligne qui contient le même produit
-    public void retirer(LignePanier aRetirer) {
-        if (aRetirer == null) {
-            throw new IllegalArgumentException("La ligne ne peut pas être null.");
+        if (nouvelleLigne.getQuantite() < 1) {
+            throw new QuantiteInvalideException(
+                    "La quantité doit être supérieure ou égale à 1."
+            );
         }
+
+        // Vérifier si le produit existe déjà dans le panier
         for (int i = 0; i < lignes.size(); i++) {
-            if (lignes.get(i).getProduit().equals(aRetirer.getProduit())) {
-                lignes.remove(i);
+
+            LignePanier existante = lignes.get(i);
+
+            if (existante.getProduit().equals(nouvelleLigne.getProduit())) {
+
+                int nouvelleQuantite = existante.getQuantite()
+                        + nouvelleLigne.getQuantite();
+
+                if (nouvelleQuantite <= existante.getProduit().getStock()) {
+                    existante.setQuantite(nouvelleQuantite);
+                } else {
+                    throw new StockInsuffisantException(existante.getProduit().getNom(),
+                            nouvelleQuantite, existante.getProduit().getStock());
+                }
+
                 return;
             }
         }
-    }
 
-    public void ajouterQuantite(LignePanier ligne, int quantite)
-            throws StockInsuffisantException {
-        verifierQuantite(ligne, quantite);
-        LignePanier ligneDuPanier = trouverLigne(ligne);
-        if (ligneDuPanier == null) {
-            throw new IllegalArgumentException("La ligne ne fait pas partie du panier.");
-        }
-        long totalLong = (long) ligneDuPanier.getQuantite() + quantite;
-        if (totalLong > Integer.MAX_VALUE) {
-            throw new QuantiteInvalideException("La quantité est trop grande.");
-        }
-        int total = (int) totalLong;
-        verifierStock(ligneDuPanier.getProduit(), total);
-        ligneDuPanier.setQuantite(total);
-    }
+        // Ajouter le produit s'il n'existe pas encore
+        if (nouvelleLigne.getQuantite()
+                <= nouvelleLigne.getProduit().getStock()) {
 
-    public void retirerQuantite(LignePanier ligne, int quantite) {
-        verifierQuantite(ligne, quantite);
-        LignePanier ligneDuPanier = trouverLigne(ligne);
-        if (ligneDuPanier == null) {
-            throw new IllegalArgumentException("La ligne ne fait pas partie du panier.");
-        }
-        int reste = ligneDuPanier.getQuantite() - quantite;
-        if (reste < 0) {
-            throw new QuantiteInvalideException("La quantité à retirer est trop élevée.");
-        }
-        if (reste == 0) {
-            retirer(ligneDuPanier);
+            lignes.add(nouvelleLigne);
+
         } else {
-            ligneDuPanier.setQuantite(reste);
+            throw new StockInsuffisantException(nouvelleLigne.getProduit().getNom(),
+                    nouvelleLigne.getQuantite(), nouvelleLigne.getProduit().getStock());
         }
     }
 
-    private LignePanier trouverLigne(LignePanier ligne) {
-        for (LignePanier ligneDuPanier : lignes) {
-            if (ligneDuPanier.getProduit().equals(ligne.getProduit())) {
-                return ligneDuPanier;
-            }
-        }
-        return null;
-    }
+    // Supprimer une ligne du panier
+    public void retirer(LignePanier ligne) {
 
-    // évite de répéter les mêmes tests
-    private void verifierQuantite(LignePanier ligne, int quantite) {
         if (ligne == null) {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
         }
+
+        lignes.remove(ligne);
+    }
+
+    // Augmenter la quantité d'un produit
+    public void ajouterQuantite(LignePanier ligne, int quantite) throws StockInsuffisantException {
+
+        if (ligne == null) {
+            throw new IllegalArgumentException("La ligne ne peut pas être null.");
+        }
+
         if (quantite < 1) {
-            throw new QuantiteInvalideException("La quantité doit être au moins 1.");
+            throw new QuantiteInvalideException(
+                    "La quantité doit être supérieure ou égale à 1."
+            );
+        }
+
+        int nouvelleQuantite = ligne.getQuantite() + quantite;
+
+        if (nouvelleQuantite <= ligne.getProduit().getStock()) {
+            ligne.setQuantite(nouvelleQuantite);
+        } else {
+            throw new StockInsuffisantException(ligne.getProduit().getNom(),
+                    nouvelleQuantite, ligne.getProduit().getStock());
         }
     }
 
-    private void verifierStock(Produit produit, int quantite)
-            throws StockInsuffisantException {
-        if (quantite > produit.getStock()) {
-            throw new StockInsuffisantException(
-                    produit.getNom(), quantite, produit.getStock());
+    // Diminuer la quantité d'un produit
+    public void retirerQuantite(LignePanier ligne, int quantite) {
+
+        if (ligne == null) {
+            throw new IllegalArgumentException("La ligne ne peut pas être null.");
+        }
+
+        if (quantite < 1) {
+            throw new QuantiteInvalideException(
+                    "La quantité doit être supérieure ou égale à 1."
+            );
+        }
+
+        int nouvelleQuantite = ligne.getQuantite() - quantite;
+
+        if (nouvelleQuantite > 0) {
+            ligne.setQuantite(nouvelleQuantite);
+        } else if (nouvelleQuantite == 0) {
+            lignes.remove(ligne);
+        } else {
+            throw new QuantiteInvalideException(
+                    "La quantité à retirer est trop élevée."
+            );
         }
     }
 
+    // Calculer le total du panier
     public double calculerTotal() {
+
         double total = 0;
-        for (LignePanier ligne : lignes) {
-            total += ligne.getSousTotal();
+
+        for (int i = 0; i < lignes.size(); i++) {
+            total += lignes.get(i).getSousTotal();
         }
+
         return total;
     }
 
+    // Vérifier si le panier est vide
     public boolean estVide() {
         return lignes.isEmpty();
     }
 
-    public void vider() {
-        lignes.clear();
-    }
-
+    // Retourner le nombre de lignes
     public int getNbLignes() {
         return lignes.size();
     }
 
+    // Récupérer une ligne selon sa position
     public LignePanier getLigne(int i) {
         return lignes.get(i);
     }
 
+    // Afficher le contenu du panier
     @Override
     public String toString() {
-        String texte = "Panier :\n";
-        for (LignePanier ligne : lignes) {
-            texte += "  " + ligne + "\n";
-        }
-        return texte + "Total : " + String.format("%.2f", calculerTotal()) + " DH";
+        return "Panier {" +
+                "lignes=" + lignes +
+                ", total=" + calculerTotal() +
+                '}';
     }
 }

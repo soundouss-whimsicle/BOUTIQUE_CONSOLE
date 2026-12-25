@@ -3,8 +3,8 @@ public class TestPanier {
  public static void main(String[] args) {
 
   // 1. Créer les produits
-  Produit veste = new Vetement("Veste", "Vetement", 10, 250, "M", false);
-  Produit pantalon = new Vetement("Pantalon", "Vetement", 5, 180, "XL", true);
+  Produit veste = new Vetement("A12","Veste", "Vetement", 10, 250, "M", false);
+  Produit pantalon = new Vetement("A13","pontalon", "Vetement", 5, 180, "XL", true);
 
   // 2. Créer un panier vide
   Panier monPanier = new Panier();
