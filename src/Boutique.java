@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 
 /**
@@ -14,6 +15,7 @@ public class Boutique {
     // CONSIGNE (ch. 8, jour 9) : HashMap du catalogue. Clé = référence du produit :
     // accès direct, et l'unicité des références est garantie par la structure.
     private final HashMap<String, Produit> catalogue = new HashMap<>();
+    private final HashSet<Client> clients = new HashSet<>();
 
     public Boutique(String nom) {
         if (nom == null || nom.isEmpty()) {
@@ -24,6 +26,13 @@ public class Boutique {
 
     public String getNom() {
         return nom;
+    }
+
+    public boolean ajouterClient(Client client) {
+        if (client == null) {
+            throw new IllegalArgumentException("Client null");
+        }
+        return clients.add(client);
     }
 
     // Le produit est rangé sous sa propre référence : l'appelant ne peut pas se tromper de clé.

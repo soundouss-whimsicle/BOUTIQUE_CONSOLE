@@ -62,7 +62,7 @@ public class Client {
         }
     }
 
-    public final void setEmail(String email) {
+    private final void setEmail(String email) {
         if (email != null && !email.trim().isEmpty() && email.contains("@")) {
             this.email = email.trim();
         } else {

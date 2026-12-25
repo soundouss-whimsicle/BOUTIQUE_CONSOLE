@@ -10,6 +10,14 @@ public class Panier {
         lignes = new ArrayList<>();
     }
 
+    public Panier(Panier autre) {
+        lignes = new ArrayList<>();
+        for (int i = 0; i < autre.getNbLignes(); i++) {
+            LignePanier ligne = autre.getLigne(i);
+            lignes.add(new LignePanier(ligne.getProduit(), ligne.getQuantite()));
+        }
+    }
+
     // Ajouter un produit au panier.
     // CONSIGNE (ch. 7) : StockInsuffisantException est vérifiée, donc déclarée par throws.
     public void ajouter(LignePanier nouvelleLigne) throws StockInsuffisantException {

@@ -1,21 +1,24 @@
 import java.util.ArrayList;
-import java.util.HashSet;
 
 public class Main {
     public static void main(String[] args) {
         Client c1 = new Client("Amine", "Karim", "amine@gmail.com");
         Client c2 = new Client("Sara", "Ali", "sara@gmail.com");
 
+        Boutique boutique = new Boutique("Ma Boutique");
+        int clientsUniques = 0;
+        if (boutique.ajouterClient(c1)) {
+            clientsUniques++;
+        }
+        if (boutique.ajouterClient(c2)) {
+            clientsUniques++;
+        }
+
         System.out.println(c1);
         System.out.println(c2);
         System.out.println("Nombre de clients : " + Client.getCompteurClients());
+        System.out.println("Clients uniques : " + clientsUniques);
 
-        HashSet<Client> clients = new HashSet<>();
-        clients.add(c1);
-        clients.add(c2);
-        System.out.println("Clients uniques : " + clients.size());
-
-        Boutique boutique = new Boutique("Ma Boutique");
         boutique.ajouterProduit(
                 new ProduitAlimentaire("A1", "Lait", "Alimentaire", 20, 8, 2));
         boutique.ajouterProduit(

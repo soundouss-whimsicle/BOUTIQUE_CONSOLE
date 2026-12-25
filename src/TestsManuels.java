@@ -172,7 +172,7 @@ public class TestsManuels {
         try {
             new Vetement("V2", "Jean", "Mode", 5, -1, "M", false); // refusé
         } catch (IllegalArgumentException e) {
-            // attendu
+            System.out.println("Produit invalide rejeté.");
         }
         Vetement second = new Vetement("V3", "Pull", "Mode", 5, 100, "M", false);
         verifier("le compteur augmente de 2 (le produit refusé n'est pas compté)",

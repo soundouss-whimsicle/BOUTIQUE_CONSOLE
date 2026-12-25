@@ -19,7 +19,7 @@ public class Commande {
         }
 
         this.client = client;
-        this.panier = panier;
+        this.panier = new Panier(panier);
 
         compteurCommandes++;
         this.id = compteurCommandes;
@@ -39,7 +39,7 @@ public class Commande {
     }
 
     public Panier getPanier() {
-        return panier;
+        return new Panier(panier);
     }
 
     // Retourne le nombre de commandes créées
