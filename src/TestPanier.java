@@ -58,7 +58,7 @@ public class TestPanier {
   try {
    LignePanier ligne4 = new LignePanier(veste, 20);
    monPanier.ajouter(ligne4);
-  } catch (StockInsuffisantException e) {
+  } catch (StockInsuffisantException | IllegalArgumentException e) {
    System.out.println("Erreur détectée : " + e.getMessage());
   }
 
@@ -78,4 +78,4 @@ public class TestPanier {
 
   System.out.println("Total final : " + monPanier.calculerTotal() + " DH");
  }
-}
+}

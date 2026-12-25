@@ -344,6 +344,14 @@ public class TestsManuels {
         LignePanier ligne = new LignePanier(solde, 2);
         verifier("sous-total = prix final x quantité (160 x 2)", proche(ligne.getSousTotal(), 320.0));
 
+        boolean constructeurQuantiteZero = false;
+        try {
+            new LignePanier(solde, 0);
+        } catch (QuantiteInvalideException e) {
+            constructeurQuantiteZero = true;
+        }
+        verifier("constructeur refuse la quantité 0", constructeurQuantiteZero);
+
         boolean quantiteZero = false;
         try {
             ligne.setQuantite(0);
@@ -396,6 +404,9 @@ public class TestsManuels {
 
         panier.retirerQuantite(panier.getLigne(1), 1);
         verifier("retirer toute la quantité supprime la ligne", panier.getNbLignes() == 1);
+
+        panier.retirerQuantite(panier.getLigne(0), panier.getLigne(0).getQuantite());
+        verifier("retirer la dernière ligne vide le panier", panier.estVide());
     }
 
     private static void testClient() {
@@ -448,6 +459,32 @@ public class TestsManuels {
         verifier("la commande garde le client", commande.getClient() == client);
     }
 
+    private static void testValiderPanier() throws Exception {
+        Client client = new Client("Sara", "Ali", "sara@gmail.com");
+
+        Main.validerPanier(client, null);
+        verifier("validerPanier traite un panier null", true);
+
+        Produit disponible = new Vetement("V1", "Veste", "Mode", 5, 100, "M", false);
+        Panier valide = new Panier();
+        valide.ajouter(new LignePanier(disponible, 2));
+        Main.validerPanier(client, valide);
+        verifier("validation réussie : stock déduit et panier vidé",
+                disponible.getStock() == 3 && valide.estVide());
+
+        Produit stockLimite = new Vetement("V2", "Jean", "Mode", 2, 80, "L", false);
+        Panier invalide = new Panier();
+        invalide.ajouter(new LignePanier(stockLimite, 2));
+        stockLimite.retirerStock(1);
+        int commandesAvant = Commande.getCompteurCommandes();
+        Main.validerPanier(client, invalide);
+        verifier("stock devenu insuffisant : aucune modification",
+                !invalide.estVide()
+                        && invalide.getLigne(0).getQuantite() == 2
+                        && Commande.getCompteurCommandes() == commandesAvant
+                        && stockLimite.getStock() == 1);
+    }
+
     // ------------------------------------------------------------------
     public static void main(String[] args) {
         try {
@@ -477,6 +514,7 @@ public class TestsManuels {
             testPanier();
             testClient();
             testCommande();
+            testValiderPanier();
         } catch (Exception e) {
             System.out.println("ERREUR INATTENDUE : " + e);
         }
