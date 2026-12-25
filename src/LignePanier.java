@@ -1,27 +1,30 @@
+// Représente un produit avec sa quantité.
 public class LignePanier {
 
-    private Produit produit;
+    private final Produit produit;
     private int quantite;
 
-    // Constructeur
     public LignePanier(Produit produit, int quantite) {
-
         if (produit == null) {
             throw new IllegalArgumentException("Le produit ne peut pas être null.");
         }
-
         this.produit = produit;
         setQuantite(quantite);
     }
 
-    // Modifie la quantité
-    public void setQuantite(int quantite) {
-        if (quantite < 1) {
-            throw new QuantiteInvalideException(
-                    "La quantité doit être supérieure ou égale à 1."
-            );
-        }
+    // une seule unité par défaut
+    public LignePanier(Produit produit) {
+        this(produit, 1);
+    }
 
+    public LignePanier(LignePanier autre) {
+        this(autre.produit, autre.quantite);
+    }
+
+    public final void setQuantite(int quantite) {
+        if (quantite < 1) {
+            throw new QuantiteInvalideException("La quantité doit être au moins 1.");
+        }
         this.quantite = quantite;
     }
 
@@ -33,17 +36,14 @@ public class LignePanier {
         return quantite;
     }
 
-    // Calcule le prix total de cette ligne
+    // chaque type de produit calcule son propre prix
     public double getSousTotal() {
-        return produit.getPrix() * quantite;
+        return produit.calculerPrixFinal() * quantite;
     }
 
     @Override
     public String toString() {
-        return "LignePanier {" +
-                "produit=" + produit.getNom() +
-                ", quantite=" + quantite +
-                ", sousTotal=" + getSousTotal() +
-                '}';
+        return quantite + " x " + produit.getNom() + " = "
+                + String.format("%.2f", getSousTotal()) + " DH";
     }
 }
