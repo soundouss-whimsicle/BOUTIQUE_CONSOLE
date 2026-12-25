@@ -1,4 +1,3 @@
-//=====================================================================
 public interface Imprimable {
     String versTexte();
 
@@ -6,4 +5,3 @@ public interface Imprimable {
         System.out.println("[IMPRESSION] " + versTexte());
     }
 }
-//=====================================================================

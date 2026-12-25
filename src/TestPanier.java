@@ -3,8 +3,8 @@ public class TestPanier {
  public static void main(String[] args) {
 
   // 1. Créer les produits
-  Produit veste = new Produit("Veste", "Vetement", 10, 250);
-  Produit pantalon = new Produit("Pantalon", "Vetement", 5, 180);
+  Produit veste = new Vetement("Veste", "Vetement", 10, 250, "M", false);
+  Produit pantalon = new Vetement("Pantalon", "Vetement", 5, 180, "XL", true);
 
   // 2. Créer un panier vide
   Panier monPanier = new Panier();
@@ -13,18 +13,18 @@ public class TestPanier {
   System.out.println("Panier vide ? " + monPanier.estVide());
 
   // 3. Ajouter 2 vestes
-  lignePanier ligne1 = new lignePanier(veste, 2);
+  LignePanier ligne1 = new LignePanier(veste, 2);
   monPanier.ajouter(ligne1);
 
   System.out.println("\n===== TEST 2 : AJOUTER UN PRODUIT =====");
   System.out.println("Nombre de lignes : " + monPanier.getNbLignes());
 
   // 4. Ajouter un pantalon
-  lignePanier ligne2 = new lignePanier(pantalon, 1);
+  LignePanier ligne2 = new LignePanier(pantalon, 1);
   monPanier.ajouter(ligne2);
 
   // 5. Ajouter encore 3 vestes
-  lignePanier ligne3 = new lignePanier(veste, 3);
+  LignePanier ligne3 = new LignePanier(veste, 3);
   monPanier.ajouter(ligne3);
 
   System.out.println("\n===== TEST 3 : PRODUIT DEJA PRESENT =====");
@@ -56,7 +56,7 @@ public class TestPanier {
   System.out.println("\n===== TEST 8 : STOCK INSUFFISANT =====");
 
   try {
-   lignePanier ligne4 = new lignePanier(veste, 20);
+   LignePanier ligne4 = new LignePanier(veste, 20);
    monPanier.ajouter(ligne4);
   } catch (IllegalArgumentException e) {
    System.out.println("Erreur détectée : " + e.getMessage());
@@ -67,7 +67,7 @@ public class TestPanier {
 
   for (int i = 0; i < monPanier.getNbLignes(); i++) {
 
-   lignePanier ligne = monPanier.getLigne(i);
+   LignePanier ligne = monPanier.getLigne(i);
 
    System.out.println(
            ligne.getProduit().getNom()

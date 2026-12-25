@@ -1,9 +1,10 @@
 import java.util.Objects;
     //1) on passe produit en abstract (tout les tests avec produits seront des erreur, car maitenant on ne peut pas instancier produit)
-    public abstract class  Produit implements Taxable {
+    public abstract class  Produit implements Taxable, Comparable<Produit> {
         // Constante : seuil sous lequel le stock est considéré comme bas
         public static final int STOCK_MINIMAL = 5;
 
+        private final String reference;
         private final int id; // identifiant unique, attribué automatiquement et jamais modifié
         private static int nbProduit = 0;
         private String nom;
@@ -22,6 +23,10 @@ import java.util.Objects;
         }
         //=====================================================================
         //LES GETTERS ET LES SETTERS
+        public String getReference(){
+            return reference;
+        }
+
         public int getId(){
             return id;
         }
@@ -73,7 +78,7 @@ import java.util.Objects;
         }
 
         public final void setPrix(double prix){
-            if(prix > 0) {
+            if(estPrixValide(prix)) { // au lieu de : if (prix > 0)
                 this.prix = prix;
             }else {
                 //System.out.println("Prix non valide");
@@ -84,7 +89,11 @@ import java.util.Objects;
         //LES CONSTRUCTEURS
         //on rend les constructeurs protected
         //public
-        protected Produit(String nom, String categorie, int stock, double prix) {
+        protected Produit(String reference, String nom, String categorie, int stock, double prix) {
+            if(reference == null || reference.isEmpty()){
+                throw new IllegalArgumentException("Reference invalide");
+            }
+            this.reference = reference;
             setNom(nom);
             setCategorie(categorie);
             setStock(stock);
@@ -93,15 +102,15 @@ import java.util.Objects;
             this.id = nbProduit; // this.id désigne l'attribut de l'objet
         }
         //public
-        protected Produit(String nom, String categorie, double prix){
-            this(nom, categorie,0 , prix);
+        protected Produit(String reference, String nom, String categorie, double prix){
+            this(reference, nom, categorie,0 , prix);
         }
 
         // Constructeur de copie : crée un nouveau produit avec les mêmes valeurs
         // que l'original, mais avec un NOUVEL id (le compteur avance)
         //public
         protected Produit(Produit autre) {
-            this(autre.getNom(), autre.getCategorie(), autre.getStock(), autre.getPrix());
+            this(autre.getReference(), autre.getNom(), autre.getCategorie(), autre.getStock(), autre.getPrix());
         }
 
         @Override
@@ -110,9 +119,6 @@ import java.util.Objects;
 
         }
 
-
-
-//A REFAIRE
 
         // Méthode d'instance qui utilise la constante
         public boolean estStockBas() {
@@ -128,21 +134,21 @@ import java.util.Objects;
             return prix > 0;
         }
 
-        // Deux produits sont égaux s'ils ont le même id (l'id identifie un produit)
+        // Deux produits sont égaux s'ils ont le même reference
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (obj == null || getClass() != obj.getClass()) return false;
             Produit autre = (Produit) obj;
-            return this.id == autre.id;
+            return reference.equals(autre.reference);//pour string equals compare les vals, == compare les refs
         }
 
         // Obligatoire quand on redéfinit equals : même critère que equals
         @Override
         public int hashCode() {
-            return Objects.hash(id);
+            return Objects.hash(reference);
         }
-        //================================================================================
+
         // Retire une quantite du stock. L'etat n'est modifie qu'apres les verifications.
         public void retirerStock(int quantite) throws StockInsuffisantException {
             if (quantite <= 0) {
@@ -154,8 +160,12 @@ import java.util.Objects;
             }
             stock -= quantite;
         }
-        //================================================================================
+
+        // Ordre naturel : par prix croissant
+        @Override
+        public int compareTo(Produit autre) {
+            return Double.compare(getPrix(), autre.getPrix());
+        }
 
     }
-
 

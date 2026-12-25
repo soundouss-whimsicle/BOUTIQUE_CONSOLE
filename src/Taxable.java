@@ -1,4 +1,3 @@
-//=====================================================================
 public interface Taxable {
     double TAUX_TVA = 0.20; // 20 %, implicitement public static final
 
@@ -13,4 +12,3 @@ public interface Taxable {
         return getPrixHT() + calculerTVA();
     }
 }
-//=====================================================================

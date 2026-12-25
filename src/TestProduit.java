@@ -1,16 +1,16 @@
 public class TestProduit{
     public static void main(String[] args){
-        Produit p1 = new Produit("tricot", "vetement", 120);
-        Produit p2 = new Produit("pantalon", "vetement", 50, 120);
+        Produit p1 = new Vetement("tricot", "vetement", 120, 180, "XL", true);
+        Produit p2 = new Vetement("pantalon", "vetement", 50, 120, "S", true);
 
         try {
-            Produit p3 = new Produit("collier", "accessoires", 50, -130);
+            Produit p3 = new Vetement("collier", "accessoires", 50, -130, "XL", true);
             System.out.println(p3); // n'est jamais atteint si l'exception est lancée
         } catch (IllegalArgumentException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
 
-        Produit p4 = new Produit("sac", "accessoires", 20, 200);
+        Produit p4 = new Vetement("sac", "accessoires", 20, 200, "XL", true);
         System.out.println(p4.getId()); // doit afficher 3 et non 4
 
         System.out.println("_____Le produit p1_____");
@@ -34,7 +34,7 @@ public class TestProduit{
 
 //A REFAIRE
         //test de constructeur de copie
-        Produit copie = new Produit(p1);
+        Produit copie = new Vetement(p1);
         System.out.println(p1);
         System.out.println(copie); // mêmes valeurs, id différent
 
@@ -46,9 +46,9 @@ public class TestProduit{
 
         System.out.println("_____Démo == contre equals_____");
 
-        Produit a = new Produit("tricot", "vetement", 10, 120);
-        Produit b = new Produit("tricot", "vetement", 10, 120); // mêmes valeurs, objet différent
-        Produit c = a;                                           // même objet que a (deux références)
+        Produit a = new Vetement("tricot", "vetement", 10, 120, "L", true);
+        Produit b = new Vetement("tricot", "vetement", 10, 120, "XS", true); // mêmes valeurs, objet différent
+        Produit c = a;// même objet que a (deux références)
 
         System.out.println(a == b);        // false : deux objets différents en mémoire
         System.out.println(a.equals(b));   // false : ids différents
@@ -70,19 +70,19 @@ public class TestProduit{
         System.out.println("_____Tests de validation_____");
 
         try {
-            new Produit("sac", "accessoires", 10, -50);
+            new Vetement("sac", "accessoires", 10, -50, "XL", true);
         } catch (IllegalArgumentException e) {
             System.out.println("Prix négatif : " + e.getMessage());
         }
 
         try {
-            new Produit("   ", "accessoires", 10, 50);
+            new Vetement("sac", "accessoires", 10, 50, "XL", true);
         } catch (IllegalArgumentException e) {
             System.out.println("Nom vide : " + e.getMessage());
         }
 
         try {
-            new Produit("sac", "accessoires", -3, 50);
+            new Vetement("sac", "accessoires", -3, 50, "L", true);
         } catch (IllegalArgumentException e) {
             System.out.println("Stock négatif : " + e.getMessage());
         }

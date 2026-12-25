@@ -8,8 +8,7 @@ public class Vetement extends Produit {
     //private final: chaque objet vetement a une taille
     //private static final: tout les vetement peuvent avoir un taux de soldes, donc c'est partagé par tous
 
-    public Vetement(String nom, String categorie, int stock, double prix,
-                    String taille, boolean enSolde) {
+    public Vetement(String nom, String categorie, int stock, double prix, String taille, boolean enSolde) {
         super(nom, categorie, stock, prix);
         // Validation dans le constructeur (pas de setter) : si la taille
         // est invalide, l'objet n'est jamais cree.
@@ -29,7 +28,7 @@ public class Vetement extends Produit {
         return enSolde;
     }
 
-    // final : appele par le constructeur (chapitre 4, section 4.4.3)
+    // final : appele par le constructeur
     public final void setEnSolde(boolean enSolde) {
         this.enSolde = enSolde;
     }
@@ -44,8 +43,7 @@ public class Vetement extends Produit {
 
     @Override
     public String toString() {
-        return super.toString() + " | taille : " + taille
-                + " | " + (enSolde ? "en solde" : "prix normal")
+        return super.toString() + " | taille : " + taille + " | " + (enSolde ? "en solde" : "prix normal")
                 + " | prix final : " + calculerPrixFinal();
     }
 }

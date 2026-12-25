@@ -6,8 +6,8 @@ public class ProduitElectronique extends Produit {
     private final int garantieMois;
     //pas de static car chaque produit a sa propre garantie
 
-    public ProduitElectronique(String nom, String categorie, int stock, double prix, int garantieMois) {
-        super(nom, categorie, stock, prix);
+    public ProduitElectronique(String reference,String nom, String categorie, int stock, double prix, int garantieMois) {
+        super(reference, nom, categorie, stock, prix);
         // Pas de setter : la validation se fait ici. Si la valeur est
         // invalide, l'exception interrompt la construction et l'objet
         // n'est jamais cree (invariant : garantieMois >= 0).
@@ -23,7 +23,7 @@ public class ProduitElectronique extends Produit {
 
     @Override
     public double calculerPrixFinal() {
-        // 12.0 : division en double, jamais en entier
+        // 12.0 : division en double, jamais en entier por avoir un res double
         return getPrix() * (1 + TAUX_GARANTIE_ANNUEL * garantieMois / 12.0);
     }
 
