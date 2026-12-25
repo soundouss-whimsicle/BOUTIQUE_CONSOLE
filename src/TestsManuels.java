@@ -2,17 +2,19 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 /**
- * Tests manuels du projet
+ * Tests manuels du projet (chapitre 10, étape 14).
  * Chaque contrôle affiche OK ou ECHEC. Chaque méthode de test reconstruit ses propres données :
  * un test ne dépend jamais d'un autre. Les exceptions se testent avec un indicateur booléen
  * qui passe à true si, et seulement si, l'exception attendue a été levée.
+ *
+ * Les tests sont regroupés par consigne du projet (jours 1 à 10).
  */
 public class TestsManuels {
 
     private static int total = 0;
     private static int reussis = 0;
 
-    // Un contrôle = une propriété, avec un nom qui dit ce qui est vérifié
+    // Un contrôle = une propriété, avec un nom qui dit ce qui est vérifié.
     private static void verifier(String nom, boolean condition) {
         total++;
         if (condition) {
@@ -33,7 +35,9 @@ public class TestsManuels {
         System.out.println("--- " + texte + " ---");
     }
 
-    // Hiérarchie de produits, prix finals, setters final
+    // ------------------------------------------------------------------
+    // Jours 5 à 6 : hiérarchie de produits, prix finals, setters final
+    // ------------------------------------------------------------------
     private static void testPrixFinal() {
         // CONSIGNE (ch. 4 et 5) : chaque classe fille redéfinit calculerPrixFinal().
         ProduitAlimentaire frais = new ProduitAlimentaire("A1", "Lait", "Laitier", 10, 10, 10);
@@ -55,7 +59,7 @@ public class TestsManuels {
     }
 
     private static void testPolymorphisme() {
-        //Un tableau de type Produit contient des objets de classes différentes.
+        // CONSIGNE (ch. 5) : un tableau de type Produit contient des objets de classes différentes.
         Produit[] produits = {
                 new ProduitAlimentaire("A1", "Lait", "Laitier", 10, 10, 3),
                 new ProduitElectronique("E1", "Téléphone", "Mobile", 5, 100, 24),
@@ -307,7 +311,7 @@ public class TestsManuels {
         verifier("le tri travaille sur une copie : le catalogue garde 4 produits", b.getNombreProduits() == 4);
 
         // Deux produits au même prix (10) : A1 « Lait » et A2 « Pain » -> départagés par le nom.
-        ArrayList<Produit> parPrixEtNom = b.ParPrixEtNom();
+        ArrayList<Produit> parPrixEtNom = b.getProduitsTriesParPrixEtNom();
         verifier("prix égaux : Lait avant Pain (ordre alphabétique)",
                 parPrixEtNom.get(0).getNom().equals("Lait") && parPrixEtNom.get(1).getNom().equals("Pain"));
         verifier("Comparator : prix croissants", parPrixEtNom.get(2).getPrix() <= parPrixEtNom.get(3).getPrix());

@@ -3,9 +3,16 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 
+/**
+ * Catalogue de la boutique.
+ * Responsabilité : regrouper les produits, les retrouver par référence et les trier.
+ */
 public class Boutique {
+
     private final String nom;
-    // cle = reference du produit : acces direct, unicite garantie par la structure
+
+    // CONSIGNE (ch. 8, jour 9) : HashMap du catalogue. Clé = référence du produit :
+    // accès direct, et l'unicité des références est garantie par la structure.
     private final HashMap<String, Produit> catalogue = new HashMap<>();
 
     public Boutique(String nom) {
@@ -19,19 +26,21 @@ public class Boutique {
         return nom;
     }
 
+    // Le produit est rangé sous sa propre référence : l'appelant ne peut pas se tromper de clé.
     public void ajouterProduit(Produit produit) {
         if (produit == null) {
             throw new IllegalArgumentException("Produit null");
         }
         if (catalogue.containsKey(produit.getReference())) {
-            throw new IllegalArgumentException(
-                    "Reference deja presente : " + produit.getReference());
+            throw new IllegalArgumentException("Référence déjà présente : " + produit.getReference());
         }
         catalogue.put(produit.getReference(), produit);
     }
 
+    // CONSIGNE (ch. 7, jour 8) : lance une exception vérifiée si la référence est inconnue,
+    // au lieu de retourner null que l'appelant pourrait oublier de tester.
     public Produit chercherProduit(String reference) throws ProduitIntrouvableException {
-        Produit p = catalogue.get(reference);//Donne-moi le produit dont l'étiquette est reference, et appelle-le p
+        Produit p = catalogue.get(reference); // get retourne null si la clé est absente
         if (p == null) {
             throw new ProduitIntrouvableException(reference);
         }
@@ -42,27 +51,34 @@ public class Boutique {
         return catalogue.size();
     }
 
-    // Copie triee par l'ordre naturel (prix croissant) : le catalogue reste intact
+    // CONSIGNE (ch. 8, jour 9) : copie triée par l'ordre naturel (Comparable, prix croissant).
+    // C'est une copie : le catalogue interne reste protégé.
     public ArrayList<Produit> getProduitsTries() {
         ArrayList<Produit> liste = new ArrayList<>(catalogue.values());
         Collections.sort(liste);
         return liste;
     }
-    // Copie triee par l'ordre par prix et puis par nom
-    public ArrayList<Produit> ParPrixEtNom() {
+
+    // CONSIGNE (ch. 8, jour 10) : copie triée avec un Comparator (prix, puis nom).
+    public ArrayList<Produit> getProduitsTriesParPrixEtNom() {
         ArrayList<Produit> liste = new ArrayList<>(catalogue.values());
         liste.sort(new ParPrixPuisNom());
         return liste;
     }
+
+    // CONSIGNE (ch. 8, jour 10) : suppression avec un Iterator.
+    // Supprimer pendant un for-each lèverait une ConcurrentModificationException.
+    // Retourne le nombre de produits supprimés.
     public int supprimerPerimes() {
         int supprimes = 0;
         Iterator<Produit> it = catalogue.values().iterator();
         while (it.hasNext()) {
-            Produit e = it.next();                     //  on recupere le produit
-            if (e instanceof ProduitAlimentaire) {     //  on teste son type reel
-                ProduitAlimentaire pa = (ProduitAlimentaire) e; // cast sur
-                if (pa.estPerime()) {                  //  perime : on le retire
-                    it.remove();
+            Produit p = it.next();
+            // CONSIGNE (ch. 5) : instanceof avant le downcast, estPerime() n'existe que chez l'alimentaire.
+            if (p instanceof ProduitAlimentaire) {
+                ProduitAlimentaire pa = (ProduitAlimentaire) p;
+                if (pa.estPerime()) {
+                    it.remove(); // retire aussi l'entrée de la HashMap
                     supprimes++;
                 }
             }

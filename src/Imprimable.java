@@ -1,5 +1,7 @@
-//Capacité (pouvoir être imprimé sur papier).
-//interface avec une méthode abstraite et une méthode default.
+/**
+ * Capacité « pouvoir être imprimé sur papier ».
+ */
+// CONSIGNE (ch. 6, jour 7) : interface avec une méthode abstraite et une méthode default.
 public interface Imprimable {
 
     // Le texte à imprimer : chaque classe décide de son contenu.

@@ -1,10 +1,10 @@
 public class TestPanier {
 
- public static void main(String[] args) {
+ public static void main(String[] args) throws StockInsuffisantException {
 
   // 1. Créer les produits
-  Produit veste = new Produit("Veste", "Vetement", 10, 250);
-  Produit pantalon = new Produit("Pantalon", "Vetement", 5, 180);
+  Produit veste = new Vetement("V01", "Veste", "Vetement", 10, 250, "M", false);
+  Produit pantalon = new Vetement("V02", "Pantalon", "Vetement", 5, 180, "XL", true);
 
   // 2. Créer un panier vide
   Panier monPanier = new Panier();
@@ -58,7 +58,7 @@ public class TestPanier {
   try {
    LignePanier ligne4 = new LignePanier(veste, 20);
    monPanier.ajouter(ligne4);
-  } catch (IllegalArgumentException e) {
+  } catch (StockInsuffisantException e) {
    System.out.println("Erreur détectée : " + e.getMessage());
   }
 
@@ -78,4 +78,4 @@ public class TestPanier {
 
   System.out.println("Total final : " + monPanier.calculerTotal() + " DH");
  }
-}
+}

@@ -3,7 +3,7 @@ import java.util.Objects;
 
 public class Client {
 
-    private int id;
+    private final int id;
     private String nom;
     private String prenom;
     private String email;
@@ -45,8 +45,8 @@ public class Client {
         return email;
     }
 
-    // Setters
-    public void setNom(String nom) {
+    // Setters : final, car ils sont appelés par le constructeur (ch. 4, section 4.4.3).
+    public final void setNom(String nom) {
         if (nom != null && !nom.trim().isEmpty()) {
             this.nom = nom.trim();
         } else {
@@ -54,7 +54,7 @@ public class Client {
         }
     }
 
-    public void setPrenom(String prenom) {
+    public final void setPrenom(String prenom) {
         if (prenom != null && !prenom.trim().isEmpty()) {
             this.prenom = prenom.trim();
         } else {
@@ -62,7 +62,7 @@ public class Client {
         }
     }
 
-    public void setEmail(String email) {
+    public final void setEmail(String email) {
         if (email != null && !email.trim().isEmpty() && email.contains("@")) {
             this.email = email.trim();
         } else {

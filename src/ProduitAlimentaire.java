@@ -1,8 +1,11 @@
-//Produit alimentaire : le prix final est réduit quand la date de péremption approche.
-
+/**
+ * Produit alimentaire : le prix final est réduit quand la date de péremption approche.
+ */
+// CONSIGNE (ch. 4, jour 5) : classe fille de Produit (extends, super(...), @Override).
+// CONSIGNE (ch. 6, jour 7) : implémente aussi l'interface Imprimable.
 public class ProduitAlimentaire extends Produit implements Imprimable {
 
-    // Constantes de classe de la règle de remise.
+    // CONSIGNE (ch. 3) : constantes de classe de la règle de remise.
     private static final int SEUIL = 3; // jours restants à partir desquels la remise s'applique
     private static final double REMISE = 0.30; // 30 %
 
@@ -18,7 +21,7 @@ public class ProduitAlimentaire extends Produit implements Imprimable {
         return joursRestant;
     }
 
-    // final : appelé par le constructeur
+    // final : appelé par le constructeur (ch. 4, section 4.4.3).
     // Une valeur négative lance une exception, comme les autres setters : sinon le produit
     // resterait à 0 jour et serait traité comme périmé sans que l'appelant le sache.
     public final void setJoursRestant(int joursRestant) {
