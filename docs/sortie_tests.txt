@@ -1,0 +1,111 @@
+
+--- Hiérarchie de produits ---
+OK     alimentaire à 10 jours : prix de base
+OK     alimentaire à 3 jours (seuil inclus) : remise de 30 %
+OK     alimentaire à 0 jour : remise de 30 %
+OK     électronique, 24 mois de garantie : +10 %
+OK     électronique, 0 mois de garantie : prix de base
+OK     vêtement en solde : -20 %
+OK     vêtement hors solde : prix de base
+OK     polymorphisme : somme des prix finals (7 + 110 + 160)
+OK     prix négatif refusé
+OK     prix nul refusé
+OK     nom vide refusé
+OK     stock négatif refusé
+OK     référence vide refusée
+OK     taille vide refusée
+OK     garantie négative refusée
+OK     jours restants négatifs refusés
+
+--- Interfaces Taxable et Imprimable ---
+OK     TVA : prix HT = prix final
+OK     TVA : montant de la taxe à 20 %
+OK     TVA : prix TTC
+OK     TVA : la constante vaut 0.20
+OK     TVA calculée sur le prix final (160 -> 32)
+OK     l'alimentaire est Imprimable
+OK     le vêtement n'est pas Imprimable
+OK     versTexte() contient le nom du produit
+
+--- Membres static, copie, égalité, tri naturel, stock ---
+OK     produit au prix negatif refuse
+OK     le compteur augmente de 2 (le produit refusé n'est pas compté)
+OK     les id sont consécutifs
+OK     copie : nouvel id
+OK     copie : même référence
+OK     copie : modifier la copie ne change pas l'original
+OK     == : un alias désigne le même objet
+OK     == : deux objets distincts
+OK     equals : même référence = égaux
+OK     equals : même nom mais références différentes = différents
+OK     equals : même référence mais classes différentes = différents
+OK     equals : jamais égal à null
+OK     hashCode identique pour deux produits égaux
+OK     HashSet : deux produits égaux ne comptent que pour un
+OK     compareTo : le moins cher passe avant
+OK     compareTo : le plus cher passe après
+OK     compareTo : un produit est égal à lui-même
+OK     retirerStock(3) sur 10 : le stock passe à 7
+OK     retirerStock(20) sur 7 : exception avec les bonnes valeurs
+OK     après un refus, le stock est inchangé
+OK     retirerStock(0) refusé
+OK     estStockBas : 7 n'est pas bas (seuil 5)
+OK     estStockBas : 4 est bas
+OK     estPrixValide(-5) est faux
+
+--- Boutique : HashMap, exceptions, Comparator, Iterator ---
+OK     catalogue : 4 produits
+OK     chercherProduit retrouve le bon produit
+OK     référence inconnue : ProduitIntrouvableException
+OK     référence en double refusée
+OK     après un doublon refusé, le catalogue garde 4 produits
+OK     produit null refusé
+OK     boutique sans nom refusée
+OK     ordre naturel : le moins cher en premier
+OK     ordre naturel : le plus cher en dernier
+OK     le tri travaille sur une copie : le catalogue garde 4 produits
+OK     prix égaux : Lait avant Pain (ordre alphabétique)
+OK     Comparator : prix croissants
+OK     supprimerPerimes retourne 1
+OK     le catalogue passe de 4 à 3 produits
+OK     le produit périmé n'est plus dans le catalogue
+OK     un deuxième appel ne supprime plus rien
+OK     catalogue vide : 0 suppression, pas d'erreur
+
+--- Panier, client et commande ---
+OK     sous-total = prix final x quantité (160 x 2)
+OK     constructeur refuse la quantité 0
+OK     ligne sans produit refusée
+OK     un panier neuf est vide
+OK     même produit ajouté deux fois : une seule ligne
+OK     les quantités se cumulent (2 + 3)
+OK     total du panier (5 x 250 + 100)
+OK     quantité au-delà du stock : StockInsuffisantException
+OK     retirerQuantite diminue la quantité
+OK     retirer plus que la quantité : QuantiteInvalideException
+OK     retirer toute la quantité supprime la ligne
+OK     retirer la dernière ligne vide le panier
+OK     clients : même e-mail = égaux
+OK     clients : e-mails différents = différents
+OK     HashSet<Client> : deux clients de même e-mail ne comptent que pour un
+OK     e-mail sans @ refusé
+OK     commande refusée si le panier est vide
+OK     commande refusée sans client
+OK     commande valide : le compteur augmente de 1
+OK     la commande garde le client
+Commande refusée : Le panier ne peut pas être null.
+Fin de la validation
+OK     validerPanier traite un panier null
+Commande {id=2, client=Sara, total=200.00}
+Fin de la validation
+OK     validation réussie : stock déduit et panier vidé
+Commande refusée : Stock insuffisant pour 'Jean' : demandé 2, disponible 1
+Fin de la validation
+OK     stock devenu insuffisant : aucune modification
+OK     la commande garde ses lignes apres vidage du panier
+OK     premiere inscription acceptee
+OK     meme e-mail : pas de doublon
+OK     tri par nom : Lait en premier
+OK     tri par nom : Veste en dernier
+
+93 / 93 tests réussis
