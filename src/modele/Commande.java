@@ -1,9 +1,11 @@
 package modele;
 
+// Représente une commande validée par un client.
 public class Commande {
     private final int id;
     private final Client client;
     private final Panier panier;
+    private final double total;
 
     private static int compteurCommandes = 0;
 
@@ -19,6 +21,7 @@ public class Commande {
         this.client = client;
         // on copie le panier pour que la commande ne change plus
         this.panier = new Panier(panier);
+        this.total = this.panier.calculerTotal();
 
         compteurCommandes++;
         this.id = compteurCommandes;
@@ -40,6 +43,10 @@ public class Commande {
         return new Panier(panier);
     }
 
+    public double getTotal() {
+        return total;
+    }
+
     public static int getCompteurCommandes() {
         return compteurCommandes;
     }
@@ -49,7 +56,7 @@ public class Commande {
         return "Commande {" +
                 "id=" + id +
                 ", client=" + client.getNom() +
-                ", total=" + String.format("%.2f", panier.calculerTotal()) +
+                ", total=" + String.format("%.2f", total) +
                 '}';
     }
 }

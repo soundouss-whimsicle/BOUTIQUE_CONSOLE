@@ -17,6 +17,7 @@ import modele.Taxable;
 import modele.Vetement;
 import service.Boutique;
 
+// Exécute les tests manuels du projet.
 public class TestsManuels {
     private static int total = 0;
     private static int reussis = 0;
@@ -381,6 +382,23 @@ public class TestsManuels {
 
         panier.retirerQuantite(panier.getLigne(0), panier.getLigne(0).getQuantite());
         verifier("retirer la dernière ligne vide le panier", panier.estVide());
+
+        LignePanier autreLigne = new LignePanier(jean, 1);
+        boolean ajoutLigneEtrangereRefuse = false;
+        try {
+            panier.ajouterQuantite(autreLigne, 1);
+        } catch (IllegalArgumentException e) {
+            ajoutLigneEtrangereRefuse = true;
+        }
+        verifier("ajouterQuantite refuse une ligne absente du panier", ajoutLigneEtrangereRefuse);
+
+        boolean retraitLigneEtrangereRefuse = false;
+        try {
+            panier.retirerQuantite(autreLigne, 1);
+        } catch (IllegalArgumentException e) {
+            retraitLigneEtrangereRefuse = true;
+        }
+        verifier("retirerQuantite refuse une ligne absente du panier", retraitLigneEtrangereRefuse);
     }
 
     private static void testClient() {
@@ -403,6 +421,30 @@ public class TestsManuels {
             emailInvalide = true;
         }
         verifier("e-mail sans @ refusé", emailInvalide);
+
+        boolean sansTexteAvantArobaseRefuse = false;
+        try {
+            new Client("Test", "Test", "@gmail.com");
+        } catch (IllegalArgumentException e) {
+            sansTexteAvantArobaseRefuse = true;
+        }
+        verifier("e-mail sans texte avant @ refusé", sansTexteAvantArobaseRefuse);
+
+        boolean sansDomaineValideRefuse = false;
+        try {
+            new Client("Test", "Test", "test@gmail");
+        } catch (IllegalArgumentException e) {
+            sansDomaineValideRefuse = true;
+        }
+        verifier("e-mail sans domaine de type gmail.com refusé", sansDomaineValideRefuse);
+
+        boolean domaineValideAccepte = true;
+        try {
+            new Client("Test", "Test", "test@gmail.com");
+        } catch (IllegalArgumentException e) {
+            domaineValideAccepte = false;
+        }
+        verifier("e-mail avec domaine valide accepté", domaineValideAccepte);
     }
 
     private static void testCommande() throws Exception {
@@ -482,6 +524,20 @@ public class TestsManuels {
                 proche(commande.getPanier().calculerTotal(), 200.0));
     }
 
+    private static void testTotalCommande() throws Exception {
+        Produit produit = new Vetement("VT", "Veste", "Mode", 10, 100, "M", false);
+        Panier panier = new Panier();
+        panier.ajouter(new LignePanier(produit, 2));
+        Commande commande = new Commande(
+                new Client("Sara", "Ali", "sara@gmail.com"), panier);
+
+        produit.setPrix(150);
+        verifier("total de commande figé après modification du prix",
+                proche(commande.getTotal(), 200.0));
+        verifier("toString utilise le total figé",
+                commande.toString().contains(String.format("%.2f", commande.getTotal())));
+    }
+
     public static void main(String[] args) {
         try {
             titre("Hiérarchie de produits");
@@ -512,6 +568,7 @@ public class TestsManuels {
             testCommande();
             testValiderPanier();
             testCommandeFigee();
+            testTotalCommande();
             testClientsBoutique();
             testTriParNom();
         } catch (Exception e) {

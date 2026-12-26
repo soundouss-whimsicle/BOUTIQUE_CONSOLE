@@ -10,6 +10,7 @@ import modele.Client;
 import modele.Produit;
 import modele.ProduitAlimentaire;
 
+// Gère le catalogue ainsi que les clients de la boutique.
 public class Boutique {
     private final String nom;
 
@@ -97,5 +98,10 @@ public class Boutique {
             }
         }
         return supprimes;
+    }
+
+    @Override
+    public String toString() {
+        return "Boutique {nom='" + nom + "'}";
     }
 }

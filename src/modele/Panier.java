@@ -4,6 +4,7 @@ import exception.QuantiteInvalideException;
 import exception.StockInsuffisantException;
 import java.util.ArrayList;
 
+// Regroupe les lignes choisies par un client.
 public class Panier {
     private ArrayList<LignePanier> lignes;
 
@@ -70,6 +71,9 @@ public class Panier {
         if (ligne == null) {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
         }
+        if (!lignes.contains(ligne)) {
+            throw new IllegalArgumentException("La ligne ne fait pas partie de ce panier.");
+        }
 
         if (quantite < 1) {
             throw new QuantiteInvalideException(
@@ -90,6 +94,9 @@ public class Panier {
     public void retirerQuantite(LignePanier ligne, int quantite) {
         if (ligne == null) {
             throw new IllegalArgumentException("La ligne ne peut pas être null.");
+        }
+        if (!lignes.contains(ligne)) {
+            throw new IllegalArgumentException("La ligne ne fait pas partie de ce panier.");
         }
 
         if (quantite < 1) {

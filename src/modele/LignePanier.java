@@ -2,6 +2,7 @@ package modele;
 
 import exception.QuantiteInvalideException;
 
+// Représente un produit avec sa quantité dans un panier.
 public class LignePanier {
     private final Produit produit;
     private int quantite;

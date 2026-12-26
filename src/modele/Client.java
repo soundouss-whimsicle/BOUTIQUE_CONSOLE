@@ -2,6 +2,7 @@ package modele;
 
 import java.util.Objects;
 
+// Représente un client de la boutique.
 public class Client {
     private final int id;
     private String nom;
@@ -57,11 +58,41 @@ public class Client {
 
     // l'e-mail sert a hashCode, on ne le modifie pas apres la creation
     private void setEmail(String email) {
-        if (email != null && !email.trim().isEmpty() && email.contains("@")) {
-            this.email = email.trim();
-        } else {
+        if (email == null) {
             throw new IllegalArgumentException("Email invalide.");
         }
+
+        String adresse = email.trim();
+        int arobase = adresse.indexOf('@');
+        if (arobase <= 0 || arobase != adresse.lastIndexOf('@')
+                || arobase == adresse.length() - 1) {
+            throw new IllegalArgumentException("Email invalide.");
+        }
+
+        String domaine = adresse.substring(arobase + 1);
+        boolean pointTrouve = false;
+        boolean pointPrecedent = true;
+        for (int i = 0; i < adresse.length(); i++) {
+            if (Character.isWhitespace(adresse.charAt(i))) {
+                throw new IllegalArgumentException("Email invalide.");
+            }
+        }
+        for (int i = 0; i < domaine.length(); i++) {
+            char caractere = domaine.charAt(i);
+            if (caractere == '.') {
+                if (pointPrecedent || i == domaine.length() - 1) {
+                    throw new IllegalArgumentException("Email invalide.");
+                }
+                pointTrouve = true;
+                pointPrecedent = true;
+            } else {
+                pointPrecedent = false;
+            }
+        }
+        if (!pointTrouve) {
+            throw new IllegalArgumentException("Email invalide.");
+        }
+        this.email = adresse;
     }
 
     public static int getCompteurClients() {

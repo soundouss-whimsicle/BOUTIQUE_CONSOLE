@@ -14,6 +14,7 @@ import modele.ProduitElectronique;
 import modele.Vetement;
 import service.Boutique;
 
+// Lance une démonstration de la boutique en ligne.
 public class Main {
     public static void main(String[] args) {
         Boutique boutique = new Boutique("Ma Boutique");
